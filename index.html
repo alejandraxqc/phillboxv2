@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phillbox Medical Center</title>
+  <style>
+    :root {
+      --primary: #b5121b;
+      --primary-dark: #7a0d13;
+      --primary-soft: #f8d7da;
+      --secondary: #ffffff;
+      --surface: #fff7f7;
+      --text: #231f20;
+      --muted: #6e5d5f;
+      --border: rgba(181, 18, 27, 0.14);
+      --shadow: 0 22px 55px rgba(122, 13, 19, 0.18);
+      --sidebar-width: 310px;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(181, 18, 27, 0.16), transparent 22%),
+        linear-gradient(180deg, #fffafa 0%, #fff0f1 100%);
+      overflow-x: hidden;
+    }
+
+    body.menu-open {
+      overflow: hidden;
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-width);
+      padding: 24px 20px;
+      background:
+        linear-gradient(180deg, rgba(122, 13, 19, 0.98) 0%, rgba(181, 18, 27, 0.96) 100%);
+      color: var(--secondary);
+      transform: translateX(calc(-1 * var(--sidebar-width)));
+      transition: transform 0.35s ease;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-brand strong {
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-brand span {
+      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.4;
+      font-size: 0.95rem;
+    }
+
+    .close-btn,
+    .menu-btn {
+      border: 0;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--secondary);
+      cursor: pointer;
+      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.35rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .close-btn:hover,
+    .menu-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-nav {
+      display: grid;
+      gap: 10px;
+    }
+
+    .sidebar-nav a {
+      color: var(--secondary);
+      text-decoration: none;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .sidebar-nav a:hover {
+      transform: translateX(4px);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 16, 17, 0.48);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      z-index: 15;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .menu-btn {
+      position: fixed;
+      top: 22px;
+      left: 22px;
+      z-index: 10;
+      box-shadow: 0 10px 25px rgba(122, 13, 19, 0.25);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    }
+
+    .page-shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 88px 0 48px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 56px;
+      border-radius: 32px;
+      background:
+        linear-gradient(135deg, rgba(122, 13, 19, 0.96), rgba(181, 18, 27, 0.9)),
+        linear-gradient(120deg, #c91824, #8e1017);
+      color: var(--secondary);
+      box-shadow: var(--shadow);
+      min-height: 420px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 320px;
+      height: 320px;
+      right: -80px;
+      top: -120px;
+    }
+
+    .hero::after {
+      width: 220px;
+      height: 220px;
+      bottom: -80px;
+      right: 28%;
+    }
+
+    .hero-copy,
+    .hero-panel {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 20px 0 16px;
+      font-size: clamp(2.4rem, 4.8vw, 4.5rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 640px;
+      line-height: 1.75;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .button.primary {
+      background: var(--secondary);
+      color: var(--primary-dark);
+    }
+
+    .button.secondary {
+      color: var(--secondary);
+      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-panel {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 26px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.18rem;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      line-height: 1.55;
+    }
+
+    .hero-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      margin-bottom: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-logo {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.2));
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 28px 0 0;
+    }
+
+    .stat-card {
+      padding: 24px;
+      border-radius: 22px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(159, 30, 40, 0.08);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 30px;
+      padding: 34px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 16px 42px rgba(181, 18, 27, 0.07);
+      backdrop-filter: blur(6px);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+      align-items: end;
+    }
+
+    .section-tag {
+      color: var(--primary);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .section h2 {
+      margin: 10px 0 0;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      line-height: 1.08;
+    }
+
+    .section-intro {
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .text-block p {
+      margin: 0 0 16px;
+      line-height: 1.82;
+      color: #413638;
+    }
+
+    .text-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      padding: 20px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff, #fff4f5);
+      border: 1px solid var(--border);
+    }
+
+    .info-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .info-card p {
+      margin: 0;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .specialties {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .specialty {
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fff, #fff2f3);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .appointments {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 18px;
+    }
+
+    .process {
+      display: grid;
+      gap: 14px;
+    }
+
+    .process-step {
+      display: flex;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 18px;
+      background: #fff7f7;
+      border: 1px solid var(--border);
+    }
+
+    .step-number {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .process-step h3 {
+      margin: 0 0 6px;
+      color: var(--primary-dark);
+    }
+
+    .process-step p {
+      margin: 0;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .highlight-panel {
+      padding: 24px;
+      border-radius: 24px;
+      background:
+        linear-gradient(150deg, rgba(181, 18, 27, 0.08), rgba(122, 13, 19, 0.02)),
+        #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .highlight-panel h3 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+    }
+
+    .highlight-panel p {
+      margin: 0 0 14px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .media-showcase {
+      display: grid;
+      gap: 22px;
+    }
+
+    .logo-card {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 22px;
+      align-items: center;
+      padding: 24px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff8f8, #fff1f2);
+      border: 1px solid var(--border);
+    }
+
+    .logo-frame {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at center, rgba(181, 18, 27, 0.1), rgba(181, 18, 27, 0.02)),
+        #ffffff;
+      border: 1px solid rgba(181, 18, 27, 0.16);
+      overflow: hidden;
+    }
+
+    .logo-frame img {
+      max-width: 280px;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .logo-copy h3,
+    .media-card h3 {
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+    }
+
+    .logo-copy p,
+    .media-card p,
+    .media-credit {
+      margin: 0;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .media-card {
+      overflow: hidden;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 34px rgba(181, 18, 27, 0.07);
+    }
+
+    .media-card img {
+      display: block;
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      background: #f7ecec;
+    }
+
+    .media-body {
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .media-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .media-credit a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .media-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .leadership-grid,
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .footer {
+      margin-top: 34px;
+      padding: 28px 32px;
+      border-radius: 24px 24px 0 0;
+      background: linear-gradient(135deg, #7a0d13, #b5121b);
+      color: rgba(255, 255, 255, 0.86);
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer strong {
+      display: block;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: reveal 0.7s ease forwards;
+    }
+
+    .reveal.delay-1 { animation-delay: 0.08s; }
+    .reveal.delay-2 { animation-delay: 0.16s; }
+    .reveal.delay-3 { animation-delay: 0.24s; }
+    .reveal.delay-4 { animation-delay: 0.32s; }
+
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .hero,
+      .columns,
+      .appointments,
+      .logo-card {
+        grid-template-columns: 1fr;
+      }
+
+      .specialties,
+      .leadership-grid,
+      .privacy-grid,
+      .media-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        width: min(100% - 24px, 100%);
+        padding-top: 78px;
+      }
+
+      .hero,
+      .section {
+        padding: 24px;
+      }
+
+      .stats,
+      .card-grid,
+      .specialties,
+      .leadership-grid,
+      .privacy-grid,
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-btn {
+        top: 14px;
+        left: 14px;
+      }
+
+      .sidebar {
+        width: min(86vw, 310px);
+        transform: translateX(-110%);
+      }
+
+      .footer {
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="menu-btn" id="menuToggle" aria-label="Abrir menú de navegación">☰</button>
+
+  <aside class="sidebar" id="sidebar" aria-hidden="true">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <strong>Phillbox Medical Center</strong>
+        <span>Atención médica profesional, inclusiva y cercana.</span>
+      </div>
+      <button class="close-btn" id="closeSidebar" aria-label="Cerrar menú">×</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#quienes-somos">¿Quiénes somos?</a>
+      <a href="#galeria">Logo y galería</a>
+      <a href="#servicios">Servicios y citas</a>
+      <a href="#ubicacion">Ubicación</a>
+      <a href="#gestion">Equipo directivo</a>
+      <a href="#privacidad">Privacidad</a>
+    </nav>
+
+    <div class="sidebar-note">
+      Nuestro compromiso es ofrecer una experiencia médica seria, humana y eficiente, con una estructura moderna pensada para el roleplay hospitalario.
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="page-shell">
+    <section class="hero reveal" id="inicio">
+      <div class="hero-copy">
+        <div class="eyebrow">Centro médico de referencia</div>
+        <h1>Phillbox Medical Center</h1>
+        <p>
+          Un entorno sanitario diseñado para ofrecer atención integral, diagnósticos precisos y un trato respetuoso,
+          humano e inclusivo para cada paciente.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button primary" href="#servicios">Ver servicios</a>
+          <a class="button secondary" href="#quienes-somos">Conócenos</a>
+        </div>
+      </div>
+
+      <div class="hero-panel reveal delay-1">
+        <div class="hero-logo-wrap">
+          <img
+            class="hero-logo"
+            src="https://static.wikia.nocookie.net/gtawiki/images/6/6d/InvisibleHeroImage.png/revision/latest?cb=20241106091556"
+            alt="Logo de Pillbox Hill Medical Center"
+            loading="eager"
+          >
+        </div>
+        <h2>Áreas destacadas del centro</h2>
+        <ul class="feature-list">
+          <li>Especialidades médicas coordinadas para una atención completa y personalizada.</li>
+          <li>Tecnología avanzada: RM, TAC, ecografía de alta resolución, ECG y monitorización clínica.</li>
+          <li>Sistema de citas mediante tickets en Discord para una gestión ágil, ordenada y accesible.</li>
+          <li>Ubicados en la ciudad de MontequemaoCity, cerca de Garaje Central para un acceso rápido y cómodo.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="stats reveal delay-1" aria-label="Indicadores del centro">
+      <article class="stat-card">
+        <strong>5+</strong>
+        <span>Especialidades principales integradas en un mismo centro clínico.</span>
+      </article>
+      <article class="stat-card">
+        <strong>24/7</strong>
+        <span>Compromiso con una atención clara, cercana y orientada a resolver necesidades médicas.</span>
+      </article>
+      <article class="stat-card">
+        <strong>100%</strong>
+        <span>Enfoque en privacidad, inclusión y respeto hacia todos los pacientes.</span>
+      </article>
+    </section>
+
+    <section class="section reveal delay-2" id="galeria">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Identidad visual</div>
+          <h2>Logo oficial y galería del hospital</h2>
+        </div>
+      </div>
+
+      <div class="media-showcase">
+        <article class="logo-card">
+          <div class="logo-frame">
+            <img
+              src="https://static.wikia.nocookie.net/gtawiki/images/6/6d/InvisibleHeroImage.png/revision/latest?cb=20241106091556"
+              alt="Logo de Pillbox Hill Medical Center"
+              loading="lazy"
+            >
+          </div>
+        </article>
+
+        <div class="media-grid">
+          <article class="media-card">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:Redirect/file/SAMUR%20ambulance.jpg"
+              alt="Ambulancia española del servicio SAMUR"
+              loading="lazy"
+            >
+          </article>
+
+          <article class="media-card">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Samur%20en%20acci%C3%B3n.jpg"
+              alt="Ambulancia española en servicio"
+              loading="lazy"
+            >
+          </article>
+
+          <article class="media-card">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:Redirect/file/MRI%20Scan%20%2830842540675%29.jpg"
+              alt="Equipo de resonancia magnética"
+              loading="lazy"
+            >
+          </article>
+
+          <article class="media-card">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:Redirect/file/UPMCEast%20CTscan.jpg"
+              alt="Equipo de tomografía computarizada"
+              loading="lazy"
+            >
+          </article>
+
+          <article class="media-card">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:Redirect/file/A%20modern%20medical%20ultrasound%20scanner.jpg"
+              alt="Ecógrafo médico de alta resolución"
+              loading="lazy"
+            >
+          </article>
+
+          <article class="media-card">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:Redirect/file/PatientMonitor-1.jpg"
+              alt="Sistema de monitorización clínica y ECG"
+              loading="lazy"
+            >
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal delay-2" id="quienes-somos">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Institución sanitaria</div>
+          <h2>¿Quiénes somos?</h2>
+        </div>
+        <p class="section-intro">
+          Una institución comprometida con la excelencia médica, el bienestar integral y la atención humana.
+        </p>
+      </div>
+
+      <div class="columns">
+        <div class="text-block">
+          <p>
+            En Phillbox Medical Center, somos una institución sanitaria comprometida con la excelencia en la atención médica
+            y el bienestar integral de nuestros pacientes. Nuestra filosofía se basa en el respeto, la dignidad y el trato
+            humano hacia todas las personas, independientemente de su condición, identidad o procedencia.
+          </p>
+          <p>
+            Contamos con un equipo multidisciplinar altamente cualificado que abarca diversas especialidades médicas, entre
+            las que destacan endocrinología, psicología, medicina general, cardiología y otras áreas clínicas especializadas,
+            lo que nos permite ofrecer una atención integral y personalizada.
+          </p>
+          <p>
+            Nuestro centro está equipado con tecnología médica avanzada, incluyendo equipos de resonancia magnética (RM),
+            tomografía computarizada (TAC), ecografía de alta resolución, electrocardiografía (ECG) y sistemas de
+            monitorización clínica, que garantizan diagnósticos precisos y tratamientos eficaces.
+          </p>
+          <p>
+            Asimismo, en Phillbox Medical Center promovemos un entorno inclusivo y seguro. Nuestra plantilla está plenamente
+            comprometida con la diversidad y la igualdad, ofreciendo un trato respetuoso y libre de discriminación hacia el
+            colectivo LGTBQI+ y hacia todos nuestros pacientes.
+          </p>
+        </div>
+
+        <div class="card-grid">
+          <article class="info-card">
+            <h3>Atención humana</h3>
+            <p>Priorizamos la dignidad, la escucha activa y la cercanía en cada consulta.</p>
+          </article>
+          <article class="info-card">
+            <h3>Equipo multidisciplinar</h3>
+            <p>Trabajamos de forma coordinada para cubrir distintas necesidades clínicas en un solo lugar.</p>
+          </article>
+          <article class="info-card">
+            <h3>Tecnología diagnóstica</h3>
+            <p>Integramos recursos médicos avanzados para apoyar decisiones clínicas precisas.</p>
+          </article>
+          <article class="info-card">
+            <h3>Inclusión y seguridad</h3>
+            <p>Promovemos un espacio sanitario libre de discriminación y respetuoso con cada identidad.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="specialties" aria-label="Especialidades médicas">
+        <div class="specialty">Endocrinología</div>
+        <div class="specialty">Psicología</div>
+        <div class="specialty">Medicina general</div>
+        <div class="specialty">Cardiología</div>
+        <div class="specialty">Áreas clínicas especializadas</div>
+      </div>
+    </section>
+
+    <section class="section reveal delay-3" id="servicios">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Acceso a consultas</div>
+          <h2>Servicios y gestión de citas</h2>
+        </div>
+        <p class="section-intro">
+          Un sistema innovador para organizar la atención médica con rapidez, claridad y profesionalidad.
+        </p>
+      </div>
+
+      <div class="appointments">
+        <div class="process">
+          <article class="process-step">
+            <div class="step-number">1</div>
+            <div>
+              <h3>Solicitud de ticket</h3>
+              <p>
+                Los pacientes pueden solicitar atención a través de tickets gestionados en nuestra plataforma de Discord,
+                lo que permite una comunicación ágil, organizada y accesible.
+              </p>
+            </div>
+          </article>
+
+          <article class="process-step">
+            <div class="step-number">2</div>
+            <div>
+              <h3>Asignación de especialidad</h3>
+              <p>
+                A través de este sistema, los usuarios pueden solicitar citas para cualquier especialidad o consulta médica
+                que necesiten, así como resolver dudas o recibir orientación previa.
+              </p>
+            </div>
+          </article>
+
+          <article class="process-step">
+            <div class="step-number">3</div>
+            <div>
+              <h3>Atención profesional</h3>
+              <p>
+                Nuestro equipo administrativo y sanitario garantiza una atención rápida, eficaz y profesional. Cada paciente
+                será atendido por un personal altamente cualificado y comprometido.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="highlight-panel">
+          <h3>Experiencia médica de calidad</h3>
+          <p>
+            Nuestra prioridad es ofrecer una experiencia médica de calidad, cercana y resolutiva, con una coordinación
+            clara entre gestión y personal sanitario.
+          </p>
+          <p>
+            El flujo de citas está pensado para que el acceso a la consulta sea intuitivo y permita mantener el orden
+            operativo del centro sin perder cercanía con el paciente.
+          </p>
+          <div class="pill-list">
+            <span class="pill">Citas por Discord</span>
+            <span class="pill">Atención rápida</span>
+            <span class="pill">Orientación previa</span>
+            <span class="pill">Equipo cualificado</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section reveal delay-4" id="ubicacion">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Ubicación</div>
+          <h2>¿Dónde estamos?</h2>
+        </div>
+        <p class="section-intro">
+          Nuestra localización está pensada para facilitar el acceso rápido de pacientes y personal sanitario.
+        </p>
+      </div>
+
+      <div class="appointments">
+        <div class="text-block">
+          <p>
+            Phillbox Medical Center se encuentra en la ciudad de MontequemaoCity, en una zona accesible y estratégica
+            para el desarrollo de la atención médica dentro del entorno de roleplay.
+          </p>
+          <p>
+            El hospital está situado cerca de Garaje Central, lo que facilita la llegada de pacientes, personal médico
+            y servicios de apoyo de manera rápida, cómoda y organizada.
+          </p>
+        </div>
+
+        <aside class="highlight-panel">
+          <h3>Referencia de acceso</h3>
+          <p>
+            Si necesitas ubicar el centro con facilidad, solo debes dirigirte a MontequemaoCity y buscar la zona próxima
+            a Garaje Central.
+          </p>
+          <div class="pill-list">
+            <span class="pill">MontequemaoCity</span>
+            <span class="pill">Cerca de Garaje Central</span>
+            <span class="pill">Acceso cómodo</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section reveal delay-4" id="gestion">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Liderazgo institucional</div>
+          <h2>Equipo directivo y gestión</h2>
+        </div>
+        <p class="section-intro">
+          Dirección sanitaria enfocada en eficiencia, transparencia y mejora continua.
+        </p>
+      </div>
+
+      <div class="text-block">
+        <p>
+          Phillbox Medical Center está dirigido por un equipo de profesionales con amplia experiencia en gestión sanitaria
+          y liderazgo organizacional. La dirección del hospital se caracteriza por una administración eficiente,
+          transparente y orientada a la mejora continua de los servicios.
+        </p>
+        <p>
+          Gracias a su compromiso y capacidad de gestión, nuestros pacientes pueden confiar plenamente en que su
+          experiencia dentro del centro será supervisada y optimizada bajo los más altos estándares de calidad.
+        </p>
+        <p>
+          La dirección trabaja de forma constante para garantizar el correcto funcionamiento del hospital, la
+          implementación de nuevas tecnologías y la mejora permanente de la atención al paciente.
+        </p>
+      </div>
+
+      <div class="leadership-grid">
+        <article class="info-card">
+          <h3>Administración eficiente</h3>
+          <p>Procesos organizados para mantener el centro operativo con estabilidad y calidad.</p>
+        </article>
+        <article class="info-card">
+          <h3>Transparencia</h3>
+          <p>Gestión clara y responsable, orientada a la confianza de pacientes y personal.</p>
+        </article>
+        <article class="info-card">
+          <h3>Mejora continua</h3>
+          <p>Actualización constante de procedimientos, recursos y herramientas tecnológicas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal delay-4" id="privacidad">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Protección de datos</div>
+          <h2>Política de privacidad</h2>
+        </div>
+        <p class="section-intro">
+          La confidencialidad de la información médica es una prioridad fundamental en nuestro centro.
+        </p>
+      </div>
+
+      <div class="text-block">
+        <p>
+          En Phillbox Medical Center, la privacidad y la confidencialidad de la información de nuestros pacientes son una
+          prioridad fundamental.
+        </p>
+        <p>
+          Nos comprometemos a no compartir, divulgar ni comercializar datos personales o información médica de ningún
+          paciente sin su consentimiento expreso, salvo en los casos estrictamente necesarios conforme a la normativa legal
+          vigente.
+        </p>
+        <p>
+          Todos los datos son tratados con las máximas medidas de seguridad, garantizando su protección frente a accesos no
+          autorizados y asegurando el cumplimiento de los estándares de protección de datos aplicables.
+        </p>
+      </div>
+
+      <div class="privacy-grid">
+        <article class="info-card">
+          <h3>Confidencialidad</h3>
+          <p>La información clínica se mantiene protegida y reservada en todo momento.</p>
+        </article>
+        <article class="info-card">
+          <h3>Consentimiento expreso</h3>
+          <p>No se comparten datos sin autorización, salvo obligación legal estrictamente aplicable.</p>
+        </article>
+        <article class="info-card">
+          <h3>Seguridad de datos</h3>
+          <p>Aplicamos medidas de seguridad para prevenir accesos no autorizados y proteger la información.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <strong>Phillbox Medical Center</strong>
+        Atención médica integral con identidad profesional, inclusiva y moderna.
+      </div>
+      <div>
+        <strong>Navegación rápida</strong>
+        Usa el menú lateral extensible para moverte entre secciones de la página.
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const menuToggle = document.getElementById("menuToggle");
+    const closeSidebar = document.getElementById("closeSidebar");
+    const navLinks = document.querySelectorAll(".sidebar-nav a");
+
+    function openSidebar() {
+      sidebar.classList.add("open");
+      overlay.classList.add("visible");
+      sidebar.setAttribute("aria-hidden", "false");
+      document.body.classList.add("menu-open");
+    }
+
+    function closeMenu() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("visible");
+      sidebar.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("menu-open");
+    }
+
+    menuToggle.addEventListener("click", openSidebar);
+    closeSidebar.addEventListener("click", closeMenu);
+    overlay.addEventListener("click", closeMenu);
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeMenu();
+      }
+    });
+  </script>
+</body>
+</html>
